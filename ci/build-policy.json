@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "scope": "micode-common-gki-compile-only",
+  "approval": "user-approved-internal-empty-root-only-2026-12-12",
+  "internal_dtb_exception": {
+    "path": "drivers/of/empty_root.dtb",
+    "purpose": "compile-and-link-unmodified-empty-fallback-tree-into-kernel",
+    "export_separately": false,
+    "replace_device_dtb": false
+  },
+  "device_dtb_dtbo": "preserve-no-modification-generation-repack-sign-or-flash",
+  "vbmeta_all_variants": "preserve-no-modification-generation-repack-sign-or-flash",
+  "distribution": false,
+  "image_packaging": false,
+  "device_operations": "none"
+}

@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "scope": "micode-common-gki-compile-only",
+  "kernel_version": "6.6.89",
+  "aosp_manifest_revision": "a86196a973aa5a0df468b009b23c5101b146e195",
+  "aosp_manifest_sha256": "1c7b9c9db6724c9f2e77ebabe3b0dc6aa71cf8226383e2e0829a0640027ed96a",
+  "superproject_revision": "2577d01bcbd9415a58c67557c528d54b9b513cfb",
+  "manifest_sha256": "6460fec8df218fbe4b1b69a9e1cfd978a216745ac99b858b282a07e06dc0796c",
+  "repo_revision": "83eb32ef8758d5f89bdc7237b7513e40cadd1409",
+  "repo_launcher_url": "https://gerrit.googlesource.com/git-repo/+/83eb32ef8758d5f89bdc7237b7513e40cadd1409/repo?format=TEXT",
+  "repo_launcher_sha256": "34adaa763e3e87cee4d19f426d77163e21c96e6a9aa2fd74b83b1854162b33c3",
+  "targets": {
+    "config": "//common:kernel_aarch64_config",
+    "compile": "//common:kernel_aarch64"
+  },
+  "links": [
+    {
+      "project": "build/kernel",
+      "src": "kleaf/bazel.sh",
+      "dest": "tools/bazel"
+    },
+    {
+      "project": "build/kernel",
+      "src": "kleaf/bazel.WORKSPACE",
+      "dest": "WORKSPACE"
+    },
+    {
+      "project": "common",
+      "src": ".bazelignore",
+      "dest": ".bazelignore"
+    }
+  ],
+  "projects": [
+    {
+      "path": "build/bazel_common_rules",
+      "name": "platform/build/bazel_common_rules",
+      "revision": "9530bee133971f25758a2e1085755200999ca1bf",
+      "url": "https://android.googlesource.com/platform/build/bazel_common_rules",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "build/kernel",
+      "name": "kernel_build",
+      "revision": "8cf0a41edf0ce0ebd4ed448b9da79950af80ded1",
+      "url": "https://github.com/MiCode/kernel_build",
+      "source": "micode-publication",
+      "publication_branch": "bsp-klee-w-oss"
+    },
+    {
+      "path": "common",
+      "name": "Xiaomi_Kernel_OpenSource",
+      "revision": "3acf9f2b0ad065630791260b417281e9e8757ef3",
+      "url": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+      "source": "micode-publication",
+      "publication_branch": "bsp-klee-w-oss"
+    },
+    {
+      "path": "external/bazel-skylib",
+      "name": "platform/external/bazel-skylib",
+      "revision": "6b103c40d8113f001475d5e13672922ef2aa0e5a",
+      "url": "https://android.googlesource.com/platform/external/bazel-skylib",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-apple_support",
+      "name": "platform/external/bazelbuild-apple_support",
+      "revision": "f6003e1e3763f8aad9fb9acae79cfa5fff9ae988",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-apple_support",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-bazel-central-registry",
+      "name": "platform/external/bazelbuild-bazel-central-registry",
+      "revision": "7018452ffac4fc070b29d5c5c872bac3c746a06a",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-bazel-central-registry",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-platforms",
+      "name": "platform/external/bazelbuild-platforms",
+      "revision": "04d937168075c80205c96f31752000e9de759adb",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-platforms",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-rules_cc",
+      "name": "platform/external/bazelbuild-rules_cc",
+      "revision": "5d626dcf48e0e97933b48456a86966971799c9e9",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-rules_cc",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-rules_java",
+      "name": "platform/external/bazelbuild-rules_java",
+      "revision": "8e548c7053dffd1717d565f0409a88992f401da1",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-rules_java",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-rules_license",
+      "name": "platform/external/bazelbuild-rules_license",
+      "revision": "f578df4fd057ffe2023728444759535685631548",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-rules_license",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-rules_pkg",
+      "name": "platform/external/bazelbuild-rules_pkg",
+      "revision": "f91631bcb97956f7bdf4cdf7523d5d2e63f85b5c",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-rules_pkg",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/bazelbuild-rules_python",
+      "name": "platform/external/bazelbuild-rules_python",
+      "revision": "f71847ac898655b67634bb14e77a7408c4fb5e00",
+      "url": "https://android.googlesource.com/platform/external/bazelbuild-rules_python",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/libcap",
+      "name": "platform/external/libcap",
+      "revision": "8729338c078737da57a8b63ee88016799dfb4cdb",
+      "url": "https://android.googlesource.com/platform/external/libcap",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/libcap-ng",
+      "name": "platform/external/libcap-ng",
+      "revision": "2bcc92ae19481dd2b8d3ce3abdfbbee49261abe6",
+      "url": "https://android.googlesource.com/platform/external/libcap-ng",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/lz4",
+      "name": "platform/external/lz4",
+      "revision": "124599333514066524f55f5f41fbf0d46212e598",
+      "url": "https://android.googlesource.com/platform/external/lz4",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/pigz",
+      "name": "platform/external/pigz",
+      "revision": "9bc9fa17d499ddde88b77820f6d063e16c0cdd42",
+      "url": "https://android.googlesource.com/platform/external/pigz",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/python/absl-py",
+      "name": "platform/external/python/absl-py",
+      "revision": "9ae5a78fc57c3cd539398373ae39601a8b923e62",
+      "url": "https://android.googlesource.com/platform/external/python/absl-py",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/toybox",
+      "name": "platform/external/toybox",
+      "revision": "91f90361fc563025e6d152d68d2072109500d602",
+      "url": "https://android.googlesource.com/platform/external/toybox",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/zlib",
+      "name": "platform/external/zlib",
+      "revision": "b34cd2e4371556e913ad9801a924a891c74d1463",
+      "url": "https://android.googlesource.com/platform/external/zlib",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "external/zopfli",
+      "name": "platform/external/zopfli",
+      "revision": "36c79f00e5229800d2aaa13fc42c301ec8ef1153",
+      "url": "https://android.googlesource.com/platform/external/zopfli",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "kernel/configs",
+      "name": "kernel/configs",
+      "revision": "bd79f38685cf939ab836dd8ddd2e01506ccff47a",
+      "url": "https://android.googlesource.com/kernel/configs",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/build-tools",
+      "name": "platform/prebuilts/build-tools",
+      "revision": "5c0b50c49d7c958c05cd3050e43f4772003df800",
+      "url": "https://android.googlesource.com/platform/prebuilts/build-tools",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/clang-tools",
+      "name": "platform/prebuilts/clang-tools",
+      "revision": "1634c6a556d1f2c24897bf74156c6449486e8941",
+      "url": "https://android.googlesource.com/platform/prebuilts/clang-tools",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/clang/host/linux-x86",
+      "name": "platform/prebuilts/clang/host/linux-x86",
+      "revision": "7061673283909f372f4938e45149d23bd10cbd40",
+      "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
+      "name": "platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
+      "revision": "739d8a41b6096d384338a62995a04739aff8693d",
+      "url": "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/jdk/jdk11",
+      "name": "platform/prebuilts/jdk/jdk11",
+      "revision": "c6c90521b7c317f13d41bbd9336a8d45ee202cec",
+      "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk11",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/kernel-build-tools",
+      "name": "kernel/prebuilts/build-tools",
+      "revision": "b46264b70e3cdf70d08c9ae2df6ea3002b242ebc",
+      "url": "https://android.googlesource.com/kernel/prebuilts/build-tools",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/ndk-r26",
+      "name": "toolchain/prebuilts/ndk/r26",
+      "revision": "abad5cbde7eb9684e37d7569810743a8a34826af",
+      "url": "https://android.googlesource.com/toolchain/prebuilts/ndk/r26",
+      "source": "aosp-superproject"
+    },
+    {
+      "path": "prebuilts/rust",
+      "name": "platform/prebuilts/rust",
+      "revision": "442511af884f074018466f85b4daadd4b0ac0050",
+      "url": "https://android.googlesource.com/platform/prebuilts/rust",
+      "source": "aosp-superproject"
+    }
+  ],
+  "excluded_aosp_projects": [
+    {
+      "path": "common-modules/trusty",
+      "reason": "External device modules outside common-only scope"
+    },
+    {
+      "path": "common-modules/virtio-media",
+      "reason": "External device modules outside common-only scope"
+    },
+    {
+      "path": "common-modules/virtual-device",
+      "reason": "Virtual-device builds outside common-only scope"
+    },
+    {
+      "path": "kernel/tests",
+      "reason": "Test harness, including device-operation links, outside compile-only scope"
+    },
+    {
+      "path": "prebuilts/asuite",
+      "reason": "Device test harness outside common-only scope"
+    },
+    {
+      "path": "prebuilts/tradefed",
+      "reason": "Device test harness outside common-only scope"
+    },
+    {
+      "path": "tools/mkbootimg",
+      "reason": "Image packaging is not authorized"
+    }
+  ],
+  "aosp_project_inventory": [
+    {
+      "path": "build/bazel_common_rules",
+      "name": "platform/build/bazel_common_rules",
+      "revision": "9530bee133971f25758a2e1085755200999ca1bf"
+    },
+    {
+      "path": "build/kernel",
+      "name": "kernel/build",
+      "revision": "68fe736cc794bcf897e1ef6f2c52a5cbfa702992"
+    },
+    {
+      "path": "common",
+      "name": "kernel/common",
+      "revision": "9f62a273a8443aa2d97898c5c473974ec3ea77d1"
+    },
+    {
+      "path": "common-modules/trusty",
+      "name": "kernel/common-modules/trusty",
+      "revision": "98978dd77173b8b4ce131b29752a882913a9bac3"
+    },
+    {
+      "path": "common-modules/virtio-media",
+      "name": "platform/external/virtio-media",
+      "revision": "9b36409c9bc97ca7411751185f7139f05ac990ca"
+    },
+    {
+      "path": "common-modules/virtual-device",
+      "name": "kernel/common-modules/virtual-device",
+      "revision": "211d96f861e1d6061ecb6bbe6e289ce8bf144290"
+    },
+    {
+      "path": "external/bazel-skylib",
+      "name": "platform/external/bazel-skylib",
+      "revision": "6b103c40d8113f001475d5e13672922ef2aa0e5a"
+    },
+    {
+      "path": "external/bazelbuild-apple_support",
+      "name": "platform/external/bazelbuild-apple_support",
+      "revision": "f6003e1e3763f8aad9fb9acae79cfa5fff9ae988"
+    },
+    {
+      "path": "external/bazelbuild-bazel-central-registry",
+      "name": "platform/external/bazelbuild-bazel-central-registry",
+      "revision": "7018452ffac4fc070b29d5c5c872bac3c746a06a"
+    },
+    {
+      "path": "external/bazelbuild-platforms",
+      "name": "platform/external/bazelbuild-platforms",
+      "revision": "04d937168075c80205c96f31752000e9de759adb"
+    },
+    {
+      "path": "external/bazelbuild-rules_cc",
+      "name": "platform/external/bazelbuild-rules_cc",
+      "revision": "5d626dcf48e0e97933b48456a86966971799c9e9"
+    },
+    {
+      "path": "external/bazelbuild-rules_java",
+      "name": "platform/external/bazelbuild-rules_java",
+      "revision": "8e548c7053dffd1717d565f0409a88992f401da1"
+    },
+    {
+      "path": "external/bazelbuild-rules_license",
+      "name": "platform/external/bazelbuild-rules_license",
+      "revision": "f578df4fd057ffe2023728444759535685631548"
+    },
+    {
+      "path": "external/bazelbuild-rules_pkg",
+      "name": "platform/external/bazelbuild-rules_pkg",
+      "revision": "f91631bcb97956f7bdf4cdf7523d5d2e63f85b5c"
+    },
+    {
+      "path": "external/bazelbuild-rules_python",
+      "name": "platform/external/bazelbuild-rules_python",
+      "revision": "f71847ac898655b67634bb14e77a7408c4fb5e00"
+    },
+    {
+      "path": "external/libcap",
+      "name": "platform/external/libcap",
+      "revision": "8729338c078737da57a8b63ee88016799dfb4cdb"
+    },
+    {
+      "path": "external/libcap-ng",
+      "name": "platform/external/libcap-ng",
+      "revision": "2bcc92ae19481dd2b8d3ce3abdfbbee49261abe6"
+    },
+    {
+      "path": "external/lz4",
+      "name": "platform/external/lz4",
+      "revision": "124599333514066524f55f5f41fbf0d46212e598"
+    },
+    {
+      "path": "external/pigz",
+      "name": "platform/external/pigz",
+      "revision": "9bc9fa17d499ddde88b77820f6d063e16c0cdd42"
+    },
+    {
+      "path": "external/python/absl-py",
+      "name": "platform/external/python/absl-py",
+      "revision": "9ae5a78fc57c3cd539398373ae39601a8b923e62"
+    },
+    {
+      "path": "external/toybox",
+      "name": "platform/external/toybox",
+      "revision": "91f90361fc563025e6d152d68d2072109500d602"
+    },
+    {
+      "path": "external/zlib",
+      "name": "platform/external/zlib",
+      "revision": "b34cd2e4371556e913ad9801a924a891c74d1463"
+    },
+    {
+      "path": "external/zopfli",
+      "name": "platform/external/zopfli",
+      "revision": "36c79f00e5229800d2aaa13fc42c301ec8ef1153"
+    },
+    {
+      "path": "kernel/configs",
+      "name": "kernel/configs",
+      "revision": "bd79f38685cf939ab836dd8ddd2e01506ccff47a"
+    },
+    {
+      "path": "kernel/tests",
+      "name": "kernel/tests",
+      "revision": "7b2005bacbf91c5c494abded85b3c7fea88862a8"
+    },
+    {
+      "path": "prebuilts/asuite",
+      "name": "platform/prebuilts/asuite",
+      "revision": "d90d0060aedfd80f2119c1db5339a093f2758926"
+    },
+    {
+      "path": "prebuilts/build-tools",
+      "name": "platform/prebuilts/build-tools",
+      "revision": "5c0b50c49d7c958c05cd3050e43f4772003df800"
+    },
+    {
+      "path": "prebuilts/clang-tools",
+      "name": "platform/prebuilts/clang-tools",
+      "revision": "1634c6a556d1f2c24897bf74156c6449486e8941"
+    },
+    {
+      "path": "prebuilts/clang/host/linux-x86",
+      "name": "platform/prebuilts/clang/host/linux-x86",
+      "revision": "7061673283909f372f4938e45149d23bd10cbd40"
+    },
+    {
+      "path": "prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
+      "name": "platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
+      "revision": "739d8a41b6096d384338a62995a04739aff8693d"
+    },
+    {
+      "path": "prebuilts/jdk/jdk11",
+      "name": "platform/prebuilts/jdk/jdk11",
+      "revision": "c6c90521b7c317f13d41bbd9336a8d45ee202cec"
+    },
+    {
+      "path": "prebuilts/kernel-build-tools",
+      "name": "kernel/prebuilts/build-tools",
+      "revision": "b46264b70e3cdf70d08c9ae2df6ea3002b242ebc"
+    },
+    {
+      "path": "prebuilts/ndk-r26",
+      "name": "toolchain/prebuilts/ndk/r26",
+      "revision": "abad5cbde7eb9684e37d7569810743a8a34826af"
+    },
+    {
+      "path": "prebuilts/rust",
+      "name": "platform/prebuilts/rust",
+      "revision": "442511af884f074018466f85b4daadd4b0ac0050"
+    },
+    {
+      "path": "prebuilts/tradefed",
+      "name": "platform/tools/tradefederation/prebuilts",
+      "revision": "52121d9a4653ff92b9bd225bd417b6a288c36b58"
+    },
+    {
+      "path": "tools/mkbootimg",
+      "name": "platform/system/tools/mkbootimg",
+      "revision": "f5c284e8998dd8a085cf027bb518b6c2b84cf744"
+    }
+  ],
+  "bsp_publications_not_synced": [
+    {
+      "url": "https://github.com/MiCode/MTK_kernel_device_modules",
+      "revision": "b9d51e845272ec001a1312a89881bf88c660ea95"
+    },
+    {
+      "url": "https://github.com/MiCode/MTK_kernel_modules",
+      "revision": "b47da254f182b851fdac31b81fc039fa37303d2a"
+    }
+  ]
+}

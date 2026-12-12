@@ -1,0 +1,86 @@
+name: MiCode klee common GKI baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: micode-common-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  common:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout manifest and CI helpers
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Select isolated workspace
+        run: printf 'KERNEL_ROOT=%s/micode-common\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Test helpers and validate locked inputs
+        run: |
+          python3 -m unittest discover -s ci -p 'test_*.py' -v
+          python3 ci/stock_ci.py validate
+
+      - name: Gate internal-only DTB exception and compile-only scope
+        run: python3 ci/stock_ci.py policy
+
+      - name: Install host prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ca-certificates git gnupg python3 rsync
+
+      - name: Initialize pinned Repo and manifest
+        run: python3 ci/stock_ci.py bootstrap
+
+      - name: Sync immutable source and prebuilt projects
+        run: python3 ci/stock_ci.py sync
+
+      - name: Gate revisions, clean sources, links, tools, and resources
+        run: python3 ci/stock_ci.py preflight
+
+      - name: Load selected package and gate compile-only make goals
+        run: python3 ci/stock_ci.py query
+
+      - name: Configure common GKI
+        run: python3 ci/stock_ci.py config
+
+      - name: Compile unpatched MiCode common GKI
+        run: python3 ci/stock_ci.py compile
+
+      - name: Export only allowlisted kernel files
+        id: export
+        run: python3 ci/stock_ci.py export
+
+      - name: Upload kernel compilation artifacts
+        if: ${{ success() && steps.export.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: micode-common-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 1
+
+      - name: Collect milestone diagnostics
+        if: ${{ always() }}
+        run: python3 ci/stock_ci.py diagnostics
+
+      - name: Upload diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: micode-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
