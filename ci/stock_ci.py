@@ -417,6 +417,20 @@ def apply_defconfig_check_skip(root):
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def _porcelain_paths(status):
+    # git() strips the whole output, so the first porcelain line may lose its
+    # leading space (" M _setup_env.sh" -> "M _setup_env.sh"). Split on
+    # whitespace instead of fixed column slicing.
+    paths = set()
+    for line in status.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2:
+            paths.add(parts[1].strip().strip('"'))
+        elif parts:
+            paths.add(parts[0])
+    return paths
+
+
 def verify_sources(root, evidence, name):
     lock = load_json(LOCK_PATH)
     records = []
@@ -439,7 +453,7 @@ def verify_sources(root, evidence, name):
             # drift). Any other dirty file still fails the gate.
             allowed = False
             if VARIANT == "66162" and item["path"] == "build/kernel":
-                dirty = {line[3:].strip().strip('"') for line in item["tracked_status"].splitlines() if line.strip()}
+                dirty = _porcelain_paths(item["tracked_status"])
                 setup_env = root / item["path"] / "_setup_env.sh"
                 allowed = dirty == {"_setup_env.sh"} and DEFCONFIG_SKIP_MARKER in setup_env.read_text(encoding="utf-8")
             if not allowed:
