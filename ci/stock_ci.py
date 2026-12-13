@@ -24,6 +24,12 @@ if VARIANT not in ("6689", "66162"):
 LOCK_PATH = HERE / ("inputs.lock.json" if VARIANT == "6689" else "inputs-66162.lock.json")
 POLICY_PATH = HERE / ("build-policy.json" if VARIANT == "6689" else "build-policy-66162.json")
 MANIFEST_PATH = CHECKOUT / ("default.xml" if VARIANT == "6689" else "micode-66162.xml")
+try:
+    JOBS = int(os.environ.get("MICODE_JOBS", "2"))
+except ValueError as error:
+    raise ValueError("MICODE_JOBS must be an integer") from error
+if not 1 <= JOBS <= 64:
+    raise ValueError("MICODE_JOBS must be between 1 and 64")
 REPOSITORY = "KazeTheLight/klee-micode-kernel"
 REPO_REVISION = "83eb32ef8758d5f89bdc7237b7513e40cadd1409"
 REPO_HASH = "34adaa763e3e87cee4d19f426d77163e21c96e6a9aa2fd74b83b1854162b33c3"
@@ -439,7 +445,8 @@ def bazel_args(stage, manifest_path):
     if stage not in TARGETS:
         raise ValueError("Only common configuration and compilation are authorized")
     return ["tools/bazel", "--host_jvm_args=-Xmx3g", "build", "--noenable_bzlmod",
-            "--jobs=2", "--make_jobs=2", "--config=stamp", f"--repo_manifest={manifest_path}",
+            f"--jobs={JOBS}", f"--make_jobs={JOBS}", "--config=stamp",
+            f"--repo_manifest={manifest_path}",
             "--verbose_failures", TARGETS[stage]]
 
 
@@ -484,7 +491,7 @@ def preflight(root, evidence):
         raise ValueError("Less than 10 GiB free after sync; stop before compilation")
     write_json(evidence / "build-environment.json", {
         "SOURCE_DATE_EPOCH": bazel_env(root)["SOURCE_DATE_EPOCH"],
-        "targets": TARGETS, "make_goals": MAKE_GOALS, "jobs": 2, "make_jobs": 2,
+        "targets": TARGETS, "make_goals": MAKE_GOALS, "jobs": JOBS, "make_jobs": JOBS,
         "configuration_overrides": [], "kernel_patches": [],
     })
 

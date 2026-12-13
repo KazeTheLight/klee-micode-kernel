@@ -20,8 +20,9 @@
 #   CLEAN_WORKSPACE=1 bash tools/build-micode66162-on-vps.sh  # delete old ws
 #   PACKAGE_BOOT=0 bash tools/build-micode66162-on-vps.sh     # compile only
 #
-# Note: ci/stock_ci.py pins Bazel --jobs=2/--make_jobs=2 by policy. This
-# script does not override that; a 4-core VPS quota just runs slower.
+# Note: Bazel parallelism defaults to 2 in ci/stock_ci.py (CI behaviour).
+# This script defaults MICODE_JOBS to nproc (like a ROM build's -j$(nproc));
+# override with MICODE_JOBS=N. Keep it at the host's effective core quota.
 
 set -euo pipefail
 
@@ -111,8 +112,8 @@ fi
 # --- Helper tests + validation for BOTH variants (before the long sync) -------
 echo "==> Running helper tests and validating both variants"
 python3 -B -m py_compile ci/stock_ci.py ci/test_stock_ci.py ci/package_boot.py
-env -u MICODE_VARIANT python3 -B -m unittest discover -s ci -p 'test_*.py'
-env -u MICODE_VARIANT python3 ci/stock_ci.py validate
+env -u MICODE_VARIANT -u MICODE_JOBS python3 -B -m unittest discover -s ci -p 'test_*.py'
+env -u MICODE_VARIANT -u MICODE_JOBS python3 ci/stock_ci.py validate
 MICODE_VARIANT=66162 python3 ci/stock_ci.py validate
 
 # --- CI-like environment so ci/stock_ci.py accepts this host ------------------
@@ -121,6 +122,8 @@ export GITHUB_REPOSITORY="${REPO_SLUG}"
 export RUNNER_TEMP
 export KERNEL_ROOT
 export MICODE_VARIANT=66162
+export MICODE_JOBS="${MICODE_JOBS:-$(nproc)}"
+echo "==> Bazel jobs: ${MICODE_JOBS} (override with MICODE_JOBS=N)"
 export GITHUB_SHA="$(git rev-parse HEAD)"
 export GITHUB_RUN_ID="vps-manual"
 export GITHUB_RUN_ATTEMPT="1"
@@ -202,7 +205,7 @@ fi
 
 echo "==> Resume after fixing errors (workspace kept; do NOT re-run bootstrap/sync):"
 echo "    cd ${WORKDIR} && export GITHUB_ACTIONS=true GITHUB_REPOSITORY=${REPO_SLUG} \\"
-echo "      RUNNER_TEMP=${RUNNER_TEMP} KERNEL_ROOT=${KERNEL_ROOT} MICODE_VARIANT=66162 \\"
+echo "      RUNNER_TEMP=${RUNNER_TEMP} KERNEL_ROOT=${KERNEL_ROOT} MICODE_VARIANT=66162 MICODE_JOBS=${MICODE_JOBS} \\"
 echo "      GITHUB_SHA=\$(git rev-parse HEAD) GITHUB_RUN_ID=vps-manual GITHUB_RUN_ATTEMPT=1"
 echo "    python3 ci/stock_ci.py preflight && python3 ci/stock_ci.py query \\"
 echo "      && python3 ci/stock_ci.py config && python3 ci/stock_ci.py compile \\"

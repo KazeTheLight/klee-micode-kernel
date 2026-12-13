@@ -338,8 +338,8 @@ class BuildSafetyTests(unittest.TestCase):
         self.assertIn("--repo_manifest=/ci/resolved.xml", args)
         self.assertIn("--config=stamp", args)
         self.assertIn("--noenable_bzlmod", args)
-        self.assertIn("--jobs=2", args)
-        self.assertIn("--make_jobs=2", args)
+        self.assertIn(f"--jobs={ci.JOBS}", args)
+        self.assertIn(f"--make_jobs={ci.JOBS}", args)
         self.assertNotIn("--strip_execroot", args)
         with self.assertRaises(ValueError):
             ci.bazel_args("distribution", Path("/ci/resolved.xml"))
