@@ -431,6 +431,31 @@ def _porcelain_paths(status):
     return paths
 
 
+def apply_stock_config_overrides(root):
+    """66162 only: build RFKILL and Bluetooth core in, like stock.
+
+    The w gki_defconfig sets CONFIG_RFKILL=m and CONFIG_BT=m, but the stock
+    vendor_ramdisk module list contains no rfkill/bluetooth modules (they
+    are built-in on stock). With them as modules, cfg80211/bt drivers fail
+    with Unknown symbol rfkill_*/hci_* and WiFi/hotspot/BT never register
+    (device dmesg, 2026-12-13). Setting =y makes the expanded .config match
+    the stock module-loading contract; the defconfig edit is the second
+    tracked workspace modification allowed for this variant.
+    """
+    path = root / "common" / "arch" / "arm64" / "configs" / "gki_defconfig"
+    lines = path.read_text(encoding="utf-8").split("\n")
+    for symbol in ("CONFIG_RFKILL", "CONFIG_BT"):
+        replacement = f"{symbol}=y"
+        hits = [i for i, line in enumerate(lines)
+                if line.startswith(f"{symbol}=") or line.strip() == f"# {symbol} is not set"]
+        if hits:
+            for i in hits:
+                lines[i] = replacement
+        else:
+            lines.append(replacement)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def verify_sources(root, evidence, name):
     lock = load_json(LOCK_PATH)
     records = []
@@ -452,10 +477,13 @@ def verify_sources(root, evidence, name):
             # Kleaf's savedefconfig consistency check (w tree gki_defconfig
             # drift). Any other dirty file still fails the gate.
             allowed = False
-            if VARIANT == "66162" and item["path"] == "build/kernel":
+            if VARIANT == "66162":
                 dirty = _porcelain_paths(item["tracked_status"])
-                setup_env = root / item["path"] / "_setup_env.sh"
-                allowed = dirty == {"_setup_env.sh"} and DEFCONFIG_SKIP_MARKER in setup_env.read_text(encoding="utf-8")
+                if item["path"] == "build/kernel":
+                    setup_env = root / item["path"] / "_setup_env.sh"
+                    allowed = dirty == {"_setup_env.sh"} and DEFCONFIG_SKIP_MARKER in setup_env.read_text(encoding="utf-8")
+                elif item["path"] == "common":
+                    allowed = dirty == {"arch/arm64/configs/gki_defconfig"}
             if not allowed:
                 failures.append(item["path"])
     if failures:
@@ -500,6 +528,7 @@ def preflight(root, evidence):
     verify_sources(root, evidence, "sources-before-build")
     if VARIANT == "66162":
         apply_defconfig_check_skip(root)
+        apply_stock_config_overrides(root)
     for link in lock["links"]:
         path = root / link["dest"]
         if not path.is_symlink() or path.resolve() != (root / link["project"] / link["src"]).resolve():
