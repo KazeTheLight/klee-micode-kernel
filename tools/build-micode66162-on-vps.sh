@@ -32,7 +32,14 @@ REPO_SLUG="KazeTheLight/klee-micode-kernel"
 REPO_URL="https://github.com/${REPO_SLUG}.git"
 WORKDIR="${WORKDIR:-${HOME}/klee-micode-kernel}"
 RUNNER_TEMP="${RUNNER_TEMP:-${HOME}/klee-runner-tmp}"
-KERNEL_ROOT="${KERNEL_ROOT:-${RUNNER_TEMP}/micode-66162}"
+case "${KERNEL_ROOT:-}" in
+  "${RUNNER_TEMP}/micode-66162"|"${RUNNER_TEMP}/micode-66162/"*) ;;
+  "")
+    KERNEL_ROOT="${RUNNER_TEMP}/micode-66162" ;;
+  *)
+    echo "WARN: ignoring preset KERNEL_ROOT=${KERNEL_ROOT} (not a micode-66162 workspace; likely leftover ACK612 session)" >&2
+    KERNEL_ROOT="${RUNNER_TEMP}/micode-66162" ;;
+esac
 BRANCH="${BRANCH:-main}"
 MIN_FREE_GB="${MIN_FREE_GB:-80}"
 MIN_MEM_GB="${MIN_MEM_GB:-16}"
