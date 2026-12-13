@@ -280,7 +280,9 @@ class BuildSafetyTests(unittest.TestCase):
             ("internal_dtb_exception", {**ci.APPROVED_POLICY["internal_dtb_exception"], "export_separately": True}),
             ("internal_dtb_exception", {**ci.APPROVED_POLICY["internal_dtb_exception"], "replace_device_dtb": True}),
             ("device_dtb_dtbo", "allowed"), ("vbmeta_all_variants", "allowed"),
-            ("distribution", True), ("image_packaging", True), ("device_operations", "flash"),
+            ("distribution", True),
+            ("image_packaging", not ci.APPROVED_POLICY["image_packaging"]),
+            ("device_operations", "flash"),
         ]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "policy.json"
