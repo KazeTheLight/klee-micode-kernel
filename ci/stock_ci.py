@@ -28,7 +28,9 @@ REPOSITORY = "KazeTheLight/klee-micode-kernel"
 REPO_REVISION = "83eb32ef8758d5f89bdc7237b7513e40cadd1409"
 REPO_HASH = "34adaa763e3e87cee4d19f426d77163e21c96e6a9aa2fd74b83b1854162b33c3"
 TARGETS = {"config": "//common:kernel_aarch64_config", "compile": "//common:kernel_aarch64"}
-MAKE_GOALS = ["Image", "Image.lz4", "Image.gz", "modules"]
+MAKE_GOALS_6689 = ["Image", "Image.lz4", "Image.gz", "modules"]
+MAKE_GOALS_66162 = ["PAHOLE_FLAGS=--btf_gen_floats", "Image", "Image.lz4", "Image.gz", "modules"]
+MAKE_GOALS = MAKE_GOALS_66162 if VARIANT == "66162" else MAKE_GOALS_6689
 APPROVED_POLICY_6689 = {
     "schema": 1,
     "scope": "micode-common-gki-compile-only",
@@ -125,7 +127,8 @@ def enforce_build_policy():
         raise PermissionError("Build policy differs from the approved internal empty_root.dtb exception")
     if TARGETS != {"config": "//common:kernel_aarch64_config", "compile": "//common:kernel_aarch64"}:
         raise PermissionError("Build policy permits only the common configuration and kernel targets")
-    if MAKE_GOALS != ["Image", "Image.lz4", "Image.gz", "modules"]:
+    expected_goals = MAKE_GOALS_66162 if VARIANT == "66162" else MAKE_GOALS_6689
+    if MAKE_GOALS != expected_goals:
         raise PermissionError("Build policy make goals cannot include DTB, distribution, or packaging goals")
     if EXPORT_FILES != ("Image", "Image.lz4", "Image.gz", "System.map", "vmlinux",
                         "vmlinux.symvers", "modules.builtin", "modules.builtin.modinfo"):
