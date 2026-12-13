@@ -141,6 +141,44 @@ echo "==> Workspace: ${KERNEL_ROOT}"
 echo "==> Variant: 66162 (xiaomi-klee-devs/android_kernel pin, MiCode Kleaf)"
 echo "==> Steps: policy -> bootstrap -> sync -> preflight -> query -> config -> compile -> export -> package"
 
+# Live log publishing: while the build runs, republish the combined
+# *-command.log stream to the docroot every few seconds so progress can be
+# followed in a browser (like GitHub Actions live logs), not only after the
+# run finishes. Terminal output is already streamed live by stock_ci.py.
+LIVE_PID=""
+publish_live_once() {
+  local tmp="${DOCROOT}/.micode66162-build.log.txt.tmp"
+  {
+    echo "=== micode66162 live build log $(date -Is) ==="
+    shopt -s nullglob
+    for f in "${WORKDIR}"/ci-evidence/*-command.log; do
+      echo "----- $(basename "${f}") -----"
+      tr '\r' '\n' < "${f}"
+    done
+  } > "${tmp}" 2>/dev/null || return 0
+  mv "${tmp}" "${DOCROOT}/micode66162-build.log.txt" 2>/dev/null || true
+}
+start_live_publish() {
+  mkdir -p "${DOCROOT}" 2>/dev/null || return 0
+  (
+    while true; do
+      publish_live_once
+      sleep 5
+    done
+  ) &
+  LIVE_PID=$!
+  echo "==> LIVE LOG: ${BASE_URL}/micode66162-build.log.txt"
+}
+stop_live_publish() {
+  if [ -n "${LIVE_PID}" ]; then
+    kill "${LIVE_PID}" 2>/dev/null || true
+    LIVE_PID=""
+  fi
+  publish_live_once
+}
+trap stop_live_publish EXIT
+start_live_publish
+
 step_rc=0
 run_step() {
   if [ "${step_rc}" -ne 0 ]; then
@@ -190,6 +228,7 @@ upload_logs() {
     fi
   fi
 }
+stop_live_publish
 upload_logs || echo "WARN: automatic log upload skipped (docroot not writable?)" >&2
 
 echo "==> Evidence: ${WORKDIR}/ci-evidence/ (milestones.json, *-command.log)"
