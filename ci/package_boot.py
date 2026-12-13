@@ -77,14 +77,10 @@ def write_json(path, data):
 
 
 def extract_kernel_release(image):
-    marker = image.find(b"Linux version ")
-    if marker < 0:
+    match = re.search(rb"Linux version (6\.\d+\.\d+[^\s\x00]*)", image)
+    if not match:
         raise ValueError("Kernel banner not found in exported Image")
-    token = image[marker + len(b"Linux version "):].split()[0]
-    release = token.decode("ascii")
-    if not re.fullmatch(r"6\.\d+\.\d+.*", release):
-        raise ValueError(f"Unexpected kernel release: {release}")
-    return release
+    return match.group(1).decode("ascii")
 
 
 def parse_hash_descriptor(blob, expected_name):
@@ -200,8 +196,8 @@ def main():
         kernel = kernel_path.read_bytes()
         release = extract_kernel_release(image_path.read_bytes())
         kernel_sha = sha256_bytes(kernel)
-        if kernel[:4] != bytes.fromhex("02214c18"):
-            raise ValueError("Image.lz4 is not LZ4 legacy frame")
+        if kernel[:4] not in (bytes.fromhex("02214c18"), bytes.fromhex("04224d18")):
+            raise ValueError("Image.lz4 is neither LZ4 legacy nor standard frame")
         base_size = (PAGE_SIZE + len(kernel) + PAGE_SIZE - 1) // PAGE_SIZE * PAGE_SIZE
         if base_size + TRAILER_BLOCK + 4096 > PARTITION_SIZE - 64:
             raise ValueError("Kernel does not fit the 64 MiB boot partition layout")
