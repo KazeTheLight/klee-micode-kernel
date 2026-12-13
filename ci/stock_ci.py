@@ -491,7 +491,18 @@ def verify_sources(root, evidence, name):
                     setup_env = root / item["path"] / "_setup_env.sh"
                     allowed = dirty == {"_setup_env.sh"} and DEFCONFIG_SKIP_MARKER in setup_env.read_text(encoding="utf-8")
                 elif item["path"] == "common":
-                    allowed = dirty == {"arch/arm64/configs/gki_defconfig", "modules.bzl"}
+                    # Resume runs may have only the defconfig patch applied
+                    # (modules.bzl patch is newer). Allow any subset of the
+                    # two files as long as each dirty file is in its patched
+                    # state; preflight re-applies both patches right after.
+                    allowed_files = {"arch/arm64/configs/gki_defconfig", "modules.bzl"}
+                    allowed = bool(dirty) and dirty <= allowed_files
+                    if allowed and "arch/arm64/configs/gki_defconfig" in dirty:
+                        dc = (root / item["path"] / "arch/arm64/configs/gki_defconfig").read_text(encoding="utf-8")
+                        allowed = "CONFIG_RFKILL=y" in dc and "CONFIG_BT=y" in dc
+                    if allowed and "modules.bzl" in dirty:
+                        mb = (root / item["path"] / "modules.bzl").read_text(encoding="utf-8")
+                        allowed = "net/bluetooth/bluetooth.ko" not in mb and "net/rfkill/rfkill.ko" not in mb
             if not allowed:
                 failures.append(item["path"])
     if failures:
