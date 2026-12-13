@@ -18,6 +18,7 @@
 #   WORKDIR=/opt/klee-micode-kernel RUNNER_TEMP=/opt/micode-tmp \
 #     bash tools/build-micode66162-on-vps.sh
 #   CLEAN_WORKSPACE=1 bash tools/build-micode66162-on-vps.sh  # delete old ws
+#   (re-running without CLEAN_WORKSPACE=1 auto-resumes a synced workspace)
 #   PACKAGE_BOOT=0 bash tools/build-micode66162-on-vps.sh     # compile only
 #
 # Note: Bazel parallelism defaults to 2 in ci/stock_ci.py (CI behaviour).
@@ -107,16 +108,22 @@ else
 fi
 echo "==> HEAD: $(git rev-parse --short HEAD) ($(git log -1 --format=%s))"
 
+RESUME=0
 if [ -e "${KERNEL_ROOT}" ]; then
   if [ "${CLEAN_WORKSPACE:-0}" = "1" ]; then
     echo "==> CLEAN_WORKSPACE=1: removing old workspace ${KERNEL_ROOT}"
     rm -rf "${KERNEL_ROOT}"
+  elif [ -d "${KERNEL_ROOT}/.repo/manifests" ]; then
+    RESUME=1
+    echo "==> Existing synced workspace found, auto-resuming (no re-sync): ${KERNEL_ROOT}"
   else
-    fail "workspace ${KERNEL_ROOT} already exists (previous build?). Re-run with CLEAN_WORKSPACE=1 to delete it, or resume manually (see end of script)."
+    fail "workspace ${KERNEL_ROOT} exists but has no .repo/manifests (partial bootstrap?). Re-run with CLEAN_WORKSPACE=1 to delete it."
   fi
 fi
-[ ! -e "boot-artifacts" ] || fail "./boot-artifacts already exists; move it aside first"
-[ ! -e "artifacts" ] || fail "./artifacts already exists; move it aside first"
+if [ "${RESUME}" -ne 1 ]; then
+  [ ! -e "boot-artifacts" ] || fail "./boot-artifacts already exists; move it aside first"
+  [ ! -e "artifacts" ] || fail "./artifacts already exists; move it aside first"
+fi
 
 # --- Helper tests + validation for BOTH variants (before the long sync) -------
 echo "==> Running helper tests and validating both variants"
@@ -140,7 +147,12 @@ if [ -z "${MICODE_JOBS:-}" ]; then
 fi
 export MICODE_JOBS
 echo "==> Bazel jobs: ${MICODE_JOBS} (override with MICODE_JOBS=N)"
-export GITHUB_SHA="$(git rev-parse HEAD)"
+if [ "${RESUME}" -eq 1 ]; then
+  export GITHUB_SHA="$(git -C "${KERNEL_ROOT}/.repo/manifests" rev-parse HEAD)"
+  echo "==> Resume mode: GITHUB_SHA from synced manifests (${GITHUB_SHA})"
+else
+  export GITHUB_SHA="$(git rev-parse HEAD)"
+fi
 export GITHUB_RUN_ID="vps-manual"
 export GITHUB_RUN_ATTEMPT="1"
 
@@ -202,14 +214,26 @@ run_step() {
 }
 
 run_step python3 ci/stock_ci.py policy
-run_step python3 ci/stock_ci.py bootstrap
-run_step python3 ci/stock_ci.py sync
+if [ "${RESUME}" -eq 1 ]; then
+  echo "==> Resume: skipping bootstrap+sync (workspace and Bazel cache kept)"
+else
+  run_step python3 ci/stock_ci.py bootstrap
+  run_step python3 ci/stock_ci.py sync
+fi
 run_step python3 ci/stock_ci.py preflight
 run_step python3 ci/stock_ci.py query
 run_step python3 ci/stock_ci.py config
 run_step python3 ci/stock_ci.py compile
+if [ "${RESUME}" -eq 1 ] && [ -e "artifacts" ]; then
+  mv artifacts "artifacts.bak-$(date +%H%M%S)"
+  echo "==> Moved previous artifacts aside for re-export"
+fi
 run_step python3 ci/stock_ci.py export
 if [ "${PACKAGE_BOOT:-1}" != "0" ]; then
+  if [ "${RESUME}" -eq 1 ] && [ -e "boot-artifacts" ]; then
+    mv boot-artifacts "boot-artifacts.bak-$(date +%H%M%S)"
+    echo "==> Moved previous boot-artifacts aside for re-package"
+  fi
   run_step python3 ci/stock_ci.py package
 fi
 
@@ -263,12 +287,9 @@ if [ "${step_rc}" -eq 0 ] && [ -f "${WORKDIR}/boot-artifacts/boot.img" ]; then
   exit 0
 fi
 
-echo "==> Resume after fixing errors (workspace kept; do NOT re-run bootstrap/sync):"
-echo "    cd ${WORKDIR} && export GITHUB_ACTIONS=true GITHUB_REPOSITORY=${REPO_SLUG} \\"
-echo "      RUNNER_TEMP=${RUNNER_TEMP} KERNEL_ROOT=${KERNEL_ROOT} MICODE_VARIANT=66162 MICODE_JOBS=${MICODE_JOBS} \\"
-echo "      GITHUB_SHA=\$(git rev-parse HEAD) GITHUB_RUN_ID=vps-manual GITHUB_RUN_ATTEMPT=1"
-echo "    python3 ci/stock_ci.py preflight && python3 ci/stock_ci.py query \\"
-echo "      && python3 ci/stock_ci.py config && python3 ci/stock_ci.py compile \\"
-echo "      && python3 ci/stock_ci.py export && python3 ci/stock_ci.py package \\"
-echo "      && python3 ci/stock_ci.py diagnostics"
+echo "==> Resume automatically: fix the cause, pull, then re-run this script"
+echo "    (no CLEAN_WORKSPACE): it detects the synced workspace, skips"
+echo "    bootstrap+sync, reuses the Bazel cache, and moves old"
+echo "    artifacts/boot-artifacts aside before export/package."
+echo "    cd ${WORKDIR} && git pull --ff-only && INSTALL_DEPS=0 bash tools/build-micode66162-on-vps.sh"
 exit "${step_rc:-${diag_rc}}"
