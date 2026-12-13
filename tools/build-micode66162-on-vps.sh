@@ -126,6 +126,10 @@ export KERNEL_ROOT
 export MICODE_VARIANT=66162
 if [ -z "${MICODE_JOBS:-}" ]; then
   MICODE_JOBS=$(( $(nproc) + 2 ))
+  # User-requested floor: at least 32 concurrent actions on this VPS.
+  # The cgroup quota is still 4 cores, so watch memory and
+  # /sys/fs/cgroup/cpu.stat throttled_usec during the first run.
+  [ "${MICODE_JOBS}" -lt 32 ] && MICODE_JOBS=32
 fi
 export MICODE_JOBS
 echo "==> Bazel jobs: ${MICODE_JOBS} (override with MICODE_JOBS=N)"
