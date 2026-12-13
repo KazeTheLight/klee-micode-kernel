@@ -454,6 +454,14 @@ def apply_stock_config_overrides(root):
         else:
             lines.append(replacement)
     path.write_text("\n".join(lines), encoding="utf-8")
+    # With BT/RFKILL built in, bluetooth.ko/rfkill.ko are no longer produced,
+    # so drop them from the GKI module declarations Kleaf copies outputs from.
+    modules_bzl = root / "common" / "modules.bzl"
+    drop = {'"net/bluetooth/bluetooth.ko",', '"net/rfkill/rfkill.ko",'}
+    mlines = modules_bzl.read_text(encoding="utf-8").split("\n")
+    modules_bzl.write_text(
+        "\n".join(line for line in mlines if line.strip() not in drop),
+        encoding="utf-8")
 
 
 def verify_sources(root, evidence, name):
@@ -483,7 +491,7 @@ def verify_sources(root, evidence, name):
                     setup_env = root / item["path"] / "_setup_env.sh"
                     allowed = dirty == {"_setup_env.sh"} and DEFCONFIG_SKIP_MARKER in setup_env.read_text(encoding="utf-8")
                 elif item["path"] == "common":
-                    allowed = dirty == {"arch/arm64/configs/gki_defconfig"}
+                    allowed = dirty == {"arch/arm64/configs/gki_defconfig", "modules.bzl"}
             if not allowed:
                 failures.append(item["path"])
     if failures:
