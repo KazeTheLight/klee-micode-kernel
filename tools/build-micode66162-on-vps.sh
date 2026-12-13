@@ -234,6 +234,11 @@ upload_logs() {
       echo "==> COMPILE LOG: ${BASE_URL}/micode66162-compile.log.txt"
     fi
   fi
+  if [ -f "${WORKDIR}/ci-evidence/package.log" ]; then
+    if cp "${WORKDIR}/ci-evidence/package.log" "${DOCROOT}/micode66162-package.log.txt" 2>/dev/null; then
+      echo "==> PACKAGE LOG: ${BASE_URL}/micode66162-package.log.txt"
+    fi
+  fi
 }
 stop_live_publish
 upload_logs || echo "WARN: automatic log upload skipped (docroot not writable?)" >&2
@@ -252,8 +257,8 @@ if [ "${step_rc}" -eq 0 ] && [ -f "${WORKDIR}/boot-artifacts/boot.img" ]; then
   echo "    packaging milestone. Testkey AVB: bootloader trust depends on"
   echo "    the device verification state."
   if [ "${UPLOAD_BOOT:-0}" = "1" ] && mkdir -p "${DOCROOT}" 2>/dev/null \
-     && cp "${WORKDIR}/boot-artifacts/boot.img" "${DOCROOT}/" 2>/dev/null; then
-    echo "==> BOOT MIRROR: ${BASE_URL}/boot.img"
+     && cp "${WORKDIR}/boot-artifacts/boot.img" "${DOCROOT}/micode66162-boot.img" 2>/dev/null; then
+    echo "==> BOOT MIRROR: ${BASE_URL}/micode66162-boot.img"
   fi
   exit 0
 fi
