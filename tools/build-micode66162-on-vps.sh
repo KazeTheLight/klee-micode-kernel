@@ -21,8 +21,10 @@
 #   PACKAGE_BOOT=0 bash tools/build-micode66162-on-vps.sh     # compile only
 #
 # Note: Bazel parallelism defaults to 2 in ci/stock_ci.py (CI behaviour).
-# This script defaults MICODE_JOBS to nproc (like a ROM build's -j$(nproc));
-# override with MICODE_JOBS=N. Keep it at the host's effective core quota.
+# This script defaults MICODE_JOBS to nproc+2 (slight oversubscription,
+# like ROM builds): I/O-bound Bazel actions benefit, CPU-bound phases stay
+# quota-bound. Override with MICODE_JOBS=N to experiment (e.g. 8 or 12);
+# watch /sys/fs/cgroup/cpu.stat throttled_usec to see quota stalls.
 
 set -euo pipefail
 
@@ -122,7 +124,10 @@ export GITHUB_REPOSITORY="${REPO_SLUG}"
 export RUNNER_TEMP
 export KERNEL_ROOT
 export MICODE_VARIANT=66162
-export MICODE_JOBS="${MICODE_JOBS:-$(nproc)}"
+if [ -z "${MICODE_JOBS:-}" ]; then
+  MICODE_JOBS=$(( $(nproc) + 2 ))
+fi
+export MICODE_JOBS
 echo "==> Bazel jobs: ${MICODE_JOBS} (override with MICODE_JOBS=N)"
 export GITHUB_SHA="$(git rev-parse HEAD)"
 export GITHUB_RUN_ID="vps-manual"
