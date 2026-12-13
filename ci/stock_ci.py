@@ -348,11 +348,14 @@ def bootstrap(root, evidence):
     launcher = evidence / "repo"
     launcher.write_bytes(fetch_launcher(lock))
     root.mkdir(parents=True)
-    run_logged(root, evidence, "repo-init", [
+    init_args = [
         sys.executable, str(launcher), "init", "-u", f"https://github.com/{REPOSITORY}",
         "-b", revision, "--depth=1", "--no-clone-bundle", "--no-use-superproject",
         "--repo-url=https://gerrit.googlesource.com/git-repo", f"--repo-rev={REPO_REVISION}",
-    ])
+    ]
+    if VARIANT == "66162":
+        init_args += ["-m", "micode-66162.xml"]
+    run_logged(root, evidence, "repo-init", init_args)
 
 
 def sync(root, evidence):
