@@ -18,15 +18,18 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = HERE.parent
-LOCK_PATH = HERE / "inputs.lock.json"
-POLICY_PATH = HERE / "build-policy.json"
-MANIFEST_PATH = CHECKOUT / "default.xml"
+VARIANT = os.environ.get("MICODE_VARIANT", "6689")
+if VARIANT not in ("6689", "66162"):
+    raise ValueError(f"Unknown MICODE_VARIANT: {VARIANT}")
+LOCK_PATH = HERE / ("inputs.lock.json" if VARIANT == "6689" else "inputs-66162.lock.json")
+POLICY_PATH = HERE / ("build-policy.json" if VARIANT == "6689" else "build-policy-66162.json")
+MANIFEST_PATH = CHECKOUT / ("default.xml" if VARIANT == "6689" else "micode-66162.xml")
 REPOSITORY = "KazeTheLight/klee-micode-kernel"
 REPO_REVISION = "83eb32ef8758d5f89bdc7237b7513e40cadd1409"
 REPO_HASH = "34adaa763e3e87cee4d19f426d77163e21c96e6a9aa2fd74b83b1854162b33c3"
 TARGETS = {"config": "//common:kernel_aarch64_config", "compile": "//common:kernel_aarch64"}
 MAKE_GOALS = ["Image", "Image.lz4", "Image.gz", "modules"]
-APPROVED_POLICY = {
+APPROVED_POLICY_6689 = {
     "schema": 1,
     "scope": "micode-common-gki-compile-only",
     "approval": "user-approved-internal-empty-root-only-2026-12-12",
@@ -42,17 +45,39 @@ APPROVED_POLICY = {
     "image_packaging": False,
     "device_operations": "none",
 }
+APPROVED_POLICY_66162 = {
+    "schema": 1,
+    "scope": "micode-66162-compile-package",
+    "approval": "user-approved-66162-compile-package-2026-12-13",
+    "internal_dtb_exception": {
+        "path": "drivers/of/empty_root.dtb",
+        "purpose": "compile-and-link-unmodified-empty-fallback-tree-into-kernel",
+        "export_separately": False,
+        "replace_device_dtb": False,
+    },
+    "device_dtb_dtbo": "preserve-no-modification-generation-repack-sign-or-flash",
+    "vbmeta_all_variants": "preserve-no-modification-generation-repack-sign-or-flash",
+    "distribution": False,
+    "image_packaging": True,
+    "device_operations": "none",
+}
+APPROVED_POLICY = APPROVED_POLICY_66162 if VARIANT == "66162" else APPROVED_POLICY_6689
 EXPORT_FILES = (
     "Image", "Image.lz4", "Image.gz", "System.map", "vmlinux",
     "vmlinux.symvers", "modules.builtin", "modules.builtin.modinfo",
 )
-EXPECTED_PINS = {
+EXPECTED_PINS_6689 = {
     "common": "3acf9f2b0ad065630791260b417281e9e8757ef3",
     "build/kernel": "8cf0a41edf0ce0ebd4ed448b9da79950af80ded1",
     "build/bazel_common_rules": "9530bee133971f25758a2e1085755200999ca1bf",
     "prebuilts/clang/host/linux-x86": "7061673283909f372f4938e45149d23bd10cbd40",
     "prebuilts/kernel-build-tools": "b46264b70e3cdf70d08c9ae2df6ea3002b242ebc",
 }
+EXPECTED_PINS_66162 = {
+    **EXPECTED_PINS_6689,
+    "common": "f5845d072d5a768fe2ce9a9c68d07add8ced5507",
+}
+EXPECTED_PINS = EXPECTED_PINS_66162 if VARIANT == "66162" else EXPECTED_PINS_6689
 
 
 def now():
@@ -112,7 +137,10 @@ def enforce_build_policy():
 def policy(root, evidence):
     approved = enforce_operation(root, evidence)
     write_json(evidence / "approved-build-policy.json", approved)
-    print("Policy: internal empty_root.dtb compilation only; no device DTB replacement, packaging, or device operations")
+    if VARIANT == "66162":
+        print("Policy: 6.6.162 compile plus kernel-only boot.img (embedded testkey AVB); no device DTB/DTBO/vbmeta partitions or device operations")
+    else:
+        print("Policy: internal empty_root.dtb compilation only; no device DTB replacement, packaging, or device operations")
 
 
 def canonical_links(links):
@@ -158,7 +186,9 @@ def manifest_projects(body):
 
 
 def validate_inputs(lock, manifest_body):
-    if lock["schema"] != 1 or lock["scope"] != "micode-common-gki-compile-only":
+    expected_scope = ("micode-66162-compile-package" if VARIANT == "66162"
+                      else "micode-common-gki-compile-only")
+    if lock["schema"] != 1 or lock["scope"] != expected_scope:
         raise ValueError("Unexpected CI scope")
     if lock["targets"] != TARGETS:
         raise ValueError("Only common configuration and compilation targets are authorized")
@@ -176,8 +206,9 @@ def validate_inputs(lock, manifest_body):
         safe_relative(project["name"])
         if path in expected or not re.fullmatch(r"[0-9a-f]{40}", project["revision"]):
             raise ValueError(f"Duplicate or unpinned project: {path}")
-        prefix = ("https://github.com/MiCode/" if project["source"] == "micode-publication"
-                  else "https://android.googlesource.com/")
+        prefixes = {"micode-publication": "https://github.com/MiCode/",
+                    "xiaomi-klee-devs": "https://github.com/xiaomi-klee-devs/"}
+        prefix = prefixes.get(project["source"], "https://android.googlesource.com/")
         if project["url"] != prefix + project["name"]:
             raise ValueError(f"Unexpected source URL: {path}")
         expected[path] = {key: project[key] for key in ("name", "revision", "url")}
@@ -388,7 +419,8 @@ def preflight(root, evidence):
         if not path.is_symlink() or path.resolve() != (root / link["project"] / link["src"]).resolve():
             raise ValueError(f"Wrong workspace link: {link['dest']}")
     version = (root / "common/Makefile").read_text()
-    for key, value in (("VERSION", "6"), ("PATCHLEVEL", "6"), ("SUBLEVEL", "89")):
+    for key, value in (("VERSION", "6"), ("PATCHLEVEL", "6"),
+                       ("SUBLEVEL", "162" if VARIANT == "66162" else "89")):
         if not re.search(rf"^{key}\s*=\s*{value}\s*$", version, re.MULTILINE):
             raise ValueError("Unexpected MiCode kernel version")
     clang = "prebuilts/clang/host/linux-x86/clang-r510928/bin/clang"
@@ -501,12 +533,37 @@ def export(root, evidence):
         "".join(f"{item['sha256']}  {item['path']}\n" for item in records), encoding="utf-8")
 
 
+def package(root, evidence):
+    enforce_operation(root, evidence)
+    if load_json(evidence / "export.json")["status"] != "success":
+        raise ValueError("Export must succeed before packaging")
+    artifacts = CHECKOUT / "artifacts"
+    for name in ("Image", "Image.lz4", "artifact-manifest.json"):
+        if not (artifacts / name).is_file():
+            raise ValueError(f"Exported file missing before packaging: {name}")
+    if (CHECKOUT / "boot-artifacts").exists():
+        raise FileExistsError("Refusing to overwrite packaged boot.img")
+    script = CHECKOUT / "ci" / "package_boot.py"
+    with (evidence / "package.log").open("wb") as log:
+        result = subprocess.run([sys.executable, "-B", str(script)], cwd=CHECKOUT,
+                                stdout=log, stderr=subprocess.STDOUT)
+    if result.returncode != 0:
+        raise subprocess.CalledProcessError(result.returncode, [str(script)])
+    boot = CHECKOUT / "boot-artifacts" / "boot.img"
+    if not boot.is_file() or boot.stat().st_size != 67108864:
+        raise ValueError("Packaged boot.img missing or wrong size")
+    write_json(evidence / "package-result.json", {
+        "path": "boot.img", "bytes": boot.stat().st_size, "sha256": sha256(boot)})
+
+
 def diagnostics(root, evidence):
     write_json(evidence / "host-final.json", resource_snapshot(root))
     capture_config(root, evidence)
     milestones = {}
-    for name in ("policy", "bootstrap", "repo-init", "sync", "repo-sync", "preflight",
-                 "package-loading", "query", "config", "compile", "export"):
+    milestone_names = ("policy", "bootstrap", "repo-init", "sync", "repo-sync", "preflight",
+                       "package-loading", "query", "config", "compile", "export") + \
+        (("package",) if VARIANT == "66162" else ())
+    for name in milestone_names:
         path = evidence / f"{name}.json"
         try:
             milestones[name] = load_json(path).get("status", "unknown") if path.exists() else "not-run"
@@ -515,12 +572,20 @@ def diagnostics(root, evidence):
     write_json(evidence / "milestones.json", milestones)
     summary = ["# MiCode klee common GKI baseline", "", "| Milestone | Status |", "| --- | --- |"]
     summary += [f"| {name} | {status} |" for name, status in milestones.items()]
-    summary += ["", "Common compilation only, not a customer BSP or flashable image.",
-                "Only internal drivers/of/empty_root.dtb compilation/linking has a user-approved DTB exception.",
-                "The policy milestone records validation; the exception does not permit separate DTB export or device DTB replacement.",
-                "Distribution, external GKI checker, packaging, and device testing were not run.",
-                "Device DTB/DTBO and all vbmeta variants remain protected; no partition writes are authorized.",
-                "Resource snapshots are not peak-memory measurements."]
+    if VARIANT == "66162":
+        summary += ["", "MiCode 6.6.162 common compilation plus kernel-only boot.img packaging (embedded testkey AVB).",
+                    "Only internal drivers/of/empty_root.dtb compilation/linking has a user-approved DTB exception.",
+                    "The policy milestone records validation; the exception does not permit separate DTB export or device DTB replacement.",
+                    "Distribution and external GKI checker were not run; a packaged image alone is not Android-boot proof.",
+                    "Device DTB/DTBO and all standalone vbmeta variants remain protected; no partition writes are authorized.",
+                    "Resource snapshots are not peak-memory measurements."]
+    else:
+        summary += ["", "Common compilation only, not a customer BSP or flashable image.",
+                    "Only internal drivers/of/empty_root.dtb compilation/linking has a user-approved DTB exception.",
+                    "The policy milestone records validation; the exception does not permit separate DTB export or device DTB replacement.",
+                    "Distribution, external GKI checker, packaging, and device testing were not run.",
+                    "Device DTB/DTBO and all vbmeta variants remain protected; no partition writes are authorized.",
+                    "Resource snapshots are not peak-memory measurements."]
     text = "\n".join(summary) + "\n"
     (evidence / "summary.md").write_text(text, encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
@@ -531,7 +596,7 @@ def diagnostics(root, evidence):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=("validate", "policy", "bootstrap", "sync", "preflight", "query",
-                                             "config", "compile", "export", "diagnostics"))
+                                             "config", "compile", "export", "package", "diagnostics"))
     args = parser.parse_args()
     if args.command == "diagnostics":
         root, evidence = ci_paths()

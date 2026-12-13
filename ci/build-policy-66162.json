@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "scope": "micode-66162-compile-package",
+  "approval": "user-approved-66162-compile-package-2026-12-13",
+  "internal_dtb_exception": {
+    "path": "drivers/of/empty_root.dtb",
+    "purpose": "compile-and-link-unmodified-empty-fallback-tree-into-kernel",
+    "export_separately": false,
+    "replace_device_dtb": false
+  },
+  "device_dtb_dtbo": "preserve-no-modification-generation-repack-sign-or-flash",
+  "vbmeta_all_variants": "preserve-no-modification-generation-repack-sign-or-flash",
+  "distribution": false,
+  "image_packaging": true,
+  "device_operations": "none"
+}

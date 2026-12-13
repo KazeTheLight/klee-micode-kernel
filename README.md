@@ -68,6 +68,23 @@ Trigger hanya `workflow_dispatch`, runner standard `ubuntu-24.04`, permission
 cache; tidak ada host cleanup otomatis atau fallback runner berbayar.
 Resource snapshots bukan pengukuran peak RAM.
 
+## Varian 6.6.162 (`micode-66162.yml`)
+
+Workflow terpisah `micode-66162.yml` mengompilasi kernel common
+**6.6.162** dari `xiaomi-klee-devs/android_kernel` pin
+`f5845d072d5a768fe2ce9a9c68d07add8ced5507` (identitas stock klee
+OS3.0.304) memakai manifest `micode-66162.xml`, lock
+`ci/inputs-66162.lock.json`, dan policy
+`ci/build-policy-66162.json` (`MICODE_VARIANT=66162` pada
+`ci/stock_ci.py`). Kleaf yang dipakai adalah pin MiCode yang sama
+dengan baseline 6.6.89 pada percobaan pertama; bila loading gagal,
+pin Kleaf adalah hal pertama yang direvisi. Setelah export berhasil,
+workflow memaketkan satu `boot.img` kernel-only (header v4, AVB
+tertanam testkey di dalam image) memakai `ci/package_boot.py` dan
+aset terpin di `ci/packaging/`. Tidak ada partisi vbmeta standalone
+dan tidak ada DTB/DTBO yang dibuat atau diubah. Image ini belum
+membuktikan Android boot; modul BSP adalah milestone terpisah.
+
 ## Pemeriksaan lokal yang aman
 
 Perintah ini hanya menguji helper dengan fixture/mock; tidak menjalankan
