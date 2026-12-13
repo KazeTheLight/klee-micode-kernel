@@ -455,10 +455,18 @@ def verify_sources(root, evidence, name):
 def bazel_args(stage, manifest_path):
     if stage not in TARGETS:
         raise ValueError("Only common configuration and compilation are authorized")
-    return ["tools/bazel", "--host_jvm_args=-Xmx3g", "build", "--noenable_bzlmod",
+    args = ["tools/bazel", "--host_jvm_args=-Xmx3g", "build", "--noenable_bzlmod",
             f"--jobs={JOBS}", f"--make_jobs={JOBS}", "--config=stamp",
-            f"--repo_manifest={manifest_path}",
-            "--verbose_failures", TARGETS[stage]]
+            f"--repo_manifest={manifest_path}"]
+    if VARIANT == "66162":
+        # ThinLTO for this variant: the final FullLTO link is single-threaded
+        # and RAM-heavy (jobs cannot help it); ThinLTO parallelizes the
+        # backend with negligible runtime difference and the same KMI symbol
+        # set. The 6.6.89 baseline keeps the defconfig default unchanged.
+        args.append("--lto=thin")
+    args.append("--verbose_failures")
+    args.append(TARGETS[stage])
+    return args
 
 
 def bazel_env(root):
